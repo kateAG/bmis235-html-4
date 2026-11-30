@@ -33,6 +33,11 @@ nav img {
     vertical-align: middle;
 }
 
+img {
+    height: 50px;
+    margin: 4px;
+    vertical-align: middle;
+}
 /* no underline or border around the image links */
 nav a {
     text-decoration: none;
