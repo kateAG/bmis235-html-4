@@ -32,8 +32,185 @@
 <h1>Leia</h1>
 <p>This is Leia. She is another one of my cats.</p>
 <p>She is 12 years old and this is where we got her.</p>
-<a href="https://www.spokanecounty.gov/5519/SCRAPS---Regional-Animal-Protection">SCRAPS</a>.
-<!-- Footer: fill in your name -->
+
+  <!-- HTML: the map, the stop details card, and the buttons for moving between stops -->
+<div class="rt" role="region" aria-label="Road trip map from Washington to Boston">
+  <div class="rt-head">Washington to Boston: our 5 stops</div>
+  <svg class="rt-map" viewBox="0 0 800 350" role="img" aria-label="Stylized map of the northern United States with our route"></svg>
+  <div class="rt-card" aria-live="polite">
+    <div class="rt-badge"></div>
+    <div class="rt-text">
+      <div class="rt-name"></div>
+      <div class="rt-place"></div>
+      <div class="rt-desc"></div>
+    </div>
+  </div>
+  <div class="rt-nav">
+    <button type="button" class="rt-prev" aria-label="Previous stop">&#8592;</button>
+    <div class="rt-dots"></div>
+    <button type="button" class="rt-next" aria-label="Next stop">&#8594;</button>
+  </div>
+</div>
+
+<!-- CSS: brand colors and Corbel font, layout, and the look of the pins, route and buttons. Every rule starts with .showcase -->
+<style>
+.showcase .rt{box-sizing:border-box;max-width:860px;margin:0 auto;padding:10px 12px 12px;background:#EEF4F6;color:#1F3A44;font-family:Corbel,"Segoe UI",Calibri,sans-serif;border-radius:14px;line-height:1.3}
+.showcase .rt *{box-sizing:border-box}
+.showcase .rt-head{font-size:17px;font-weight:700;margin:0 0 4px;padding:0 2px}
+.showcase .rt-map{display:block;width:100%;height:auto;max-height:215px;margin:0 auto}
+.showcase .rt-land{fill:#B2CED6;stroke:#9DBDC7;stroke-width:1.5;stroke-linejoin:round}
+.showcase .rt-lake{fill:#EEF4F6;stroke:#9DBDC7;stroke-width:1.5}
+.showcase .rt-base{fill:none;stroke:#1F3A44;stroke-opacity:.35;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+.showcase .rt-done{fill:none;stroke:#2F6475;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.showcase .rt-end{fill:#EEF4F6;stroke:#2F6475;stroke-width:4}
+.showcase .rt-tag{font-size:22px;font-weight:700;fill:#1F3A44}
+.showcase .rt-hit{fill:transparent;cursor:pointer}
+.showcase .rt-pin{transform-box:fill-box;transform-origin:center;transition:transform .2s ease;cursor:pointer}
+.showcase .rt-pin circle{fill:#1F3A44;stroke:#EEF4F6;stroke-width:3;transition:fill .2s ease}
+.showcase .rt-pin text{fill:#EEF4F6;font-size:17px;font-weight:700;text-anchor:middle;pointer-events:none}
+.showcase .rt-pin.on{transform:scale(1.45)}
+.showcase .rt-pin.on circle{fill:#2F6475}
+.showcase .rt-pin.seen circle{fill:#2F6475}
+.showcase .rt-pinwrap:focus{outline:none}
+.showcase .rt-pinwrap:focus-visible .rt-hit{stroke:#2F6475;stroke-width:3}
+.showcase .rt-card{display:flex;gap:12px;align-items:flex-start;min-height:84px;margin-top:6px;padding:10px 12px;background:#fff;border:2px solid #B2CED6;border-radius:12px}
+.showcase .rt-badge{flex:0 0 34px;height:34px;border-radius:50%;background:#B2CED6;color:#1F3A44;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center}
+.showcase .rt-name{font-size:16px;font-weight:700}
+.showcase .rt-place{font-size:13px;color:#4B6772;margin:1px 0 3px}
+.showcase .rt-desc{font-size:14px}
+.showcase .rt-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.showcase .rt-nav button{font-family:inherit;cursor:pointer;color:#1F3A44;background:#B2CED6;border:0;border-radius:999px;transition:background .2s ease}
+.showcase .rt-nav button:hover{background:#9DBDC7}
+.showcase .rt-nav button:focus-visible{outline:3px solid #2F6475;outline-offset:2px}
+.showcase .rt-prev,.showcase .rt-next{width:44px;height:36px;font-size:18px}
+.showcase .rt-dots{display:flex;gap:8px}
+.showcase .rt-dots button{width:36px;height:36px;font-size:15px;font-weight:700}
+.showcase .rt-dots button.on{background:#1F3A44;color:#EEF4F6}
+@media (max-width:420px){
+  .showcase .rt-head{font-size:15px}
+  .showcase .rt-card{padding:8px 10px;gap:10px}
+  .showcase .rt-dots{gap:5px}
+  .showcase .rt-dots button{width:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  .showcase .rt-pin,.showcase .rt-pin circle,.showcase .rt-nav button{transition:none}
+}
+</style>
+
+<!-- JavaScript: draws the map and route from the stop list, and updates the card when you tap a pin, a number, or an arrow -->
+<script>
+(function () {
+  var root = document.querySelector('.showcase .rt');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = root.querySelector('.rt-map');
+
+  var stops = [
+    { name: 'Little Bighorn Battlefield National Monument', place: 'Crow Agency, Montana', lat: 45.57, lon: -107.43,
+      desc: 'The site of the 1876 battle between the U.S. 7th Cavalry and Lakota, Northern Cheyenne and Arapaho warriors.' },
+    { name: 'The Corn Palace', place: 'Mitchell, South Dakota', lat: 43.71, lon: -98.03,
+      desc: 'A building whose outside murals are made of corn and other grains, redesigned every year.' },
+    { name: 'Jolly Green Giant Statue', place: 'Blue Earth, Minnesota', lat: 43.64, lon: -94.10,
+      desc: 'A 55-foot fiberglass giant standing beside the highway.' },
+    { name: 'Witches Gulch', place: 'Wisconsin Dells, Wisconsin', lat: 43.63, lon: -89.77,
+      desc: 'A narrow sandstone gorge, walked on a boardwalk between tall rock walls.' },
+    { name: 'Eternal Flame Falls', place: 'Chestnut Ridge Park, Orchard Park, New York', lat: 42.69, lon: -78.74,
+      desc: 'A small waterfall with a natural gas flame burning in a grotto behind it.' }
+  ];
+
+  // Route: start, the 5 stops, two bend points that keep the line off the lakes, then Boston
+  var route = [
+    { lat: 47.4, lon: -120.5 },
+    { lat: stops[0].lat, lon: stops[0].lon, s: 0 },
+    { lat: stops[1].lat, lon: stops[1].lon, s: 1 },
+    { lat: stops[2].lat, lon: stops[2].lon, s: 2 },
+    { lat: stops[3].lat, lon: stops[3].lon, s: 3 },
+    { lat: 41.9, lon: -87.6 },
+    { lat: 41.5, lon: -81.7 },
+    { lat: stops[4].lat, lon: stops[4].lon, s: 4 },
+    { lat: 42.36, lon: -71.06 }
+  ];
+
+  var land = [[-124.7,48.4],[-123,49],[-95.2,49],[-94.6,48.7],[-91.5,48.1],[-89.6,48],[-84.6,46.5],[-83.5,46],[-82.5,45.3],[-82.4,43],[-83.1,42.3],[-82.5,42],[-79,42.8],[-79,43.3],[-76.5,43.6],[-75,44.9],[-71.5,45],[-70.2,46.7],[-69.2,47.45],[-68.3,47.35],[-67.8,47.05],[-67.8,45.7],[-67,44.8],[-68.5,44.3],[-70.2,43.6],[-70.7,42.9],[-70.8,42.3],[-70,41.8],[-71.5,41.4],[-73.7,40.9],[-75,40.2],[-124.2,40.2],[-124.1,43],[-124,46.2]];
+  var michigan = [[-87.5,41.65],[-86.9,42.2],[-86.3,43.2],[-86.5,44.6],[-85.5,45.2],[-85,45.7],[-86.6,45.9],[-87.5,45.1],[-87.6,44],[-87.8,43],[-87.8,42.2]];
+
+  function xy(p) { return [(p[0] + 125.5) * 13.6, (49.8 - p[1]) * 36]; }
+  function pts(list) { return list.map(function (p) { var q = xy(p); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+
+  el('polygon', { 'class': 'rt-land', points: pts(land) });
+  el('polygon', { 'class': 'rt-lake', points: pts(michigan) });
+
+  var rp = route.map(function (r) { return xy([r.lon, r.lat]); });
+  function pathTo(n) {
+    return rp.slice(0, n + 1).map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+  }
+  el('path', { 'class': 'rt-base', d: pathTo(rp.length - 1) });
+  var done = el('path', { 'class': 'rt-done', d: '' });
+
+  var start = rp[0], end = rp[rp.length - 1];
+  el('circle', { 'class': 'rt-end', cx: start[0], cy: start[1], r: 8 });
+  el('text', { 'class': 'rt-tag', x: start[0] - 2, y: start[1] - 16, 'text-anchor': 'start' }).textContent = 'Washington';
+  el('circle', { 'class': 'rt-end', cx: end[0], cy: end[1], r: 8 });
+  el('text', { 'class': 'rt-tag', x: end[0] + 6, y: end[1] + 34, 'text-anchor': 'end' }).textContent = 'Boston';
+
+  var pins = [], dots = [];
+  var dotBox = root.querySelector('.rt-dots');
+  var badge = root.querySelector('.rt-badge'), nameEl = root.querySelector('.rt-name'),
+      placeEl = root.querySelector('.rt-place'), descEl = root.querySelector('.rt-desc');
+  var current = 0;
+
+  stops.forEach(function (s, i) {
+    var q = xy([s.lon, s.lat]);
+    var wrap = el('g', { 'class': 'rt-pinwrap', transform: 'translate(' + q[0].toFixed(1) + ',' + q[1].toFixed(1) + ')', tabindex: '0', role: 'button', 'aria-label': 'Stop ' + (i + 1) + ': ' + s.name });
+    el('circle', { 'class': 'rt-hit', r: 24 }, wrap);
+    var pin = el('g', { 'class': 'rt-pin' }, wrap);
+    el('circle', { r: 13 }, pin);
+    el('text', { y: 6 }, pin).textContent = i + 1;
+    wrap.addEventListener('click', function () { select(i); });
+    wrap.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); }
+    });
+    pins.push(pin);
+
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i + 1;
+    b.setAttribute('aria-label', 'Go to stop ' + (i + 1) + ': ' + s.name);
+    b.addEventListener('click', function () { select(i); });
+    dotBox.appendChild(b);
+    dots.push(b);
+  });
+
+  function select(i) {
+    current = (i + stops.length) % stops.length;
+    var s = stops[current];
+    badge.textContent = current + 1;
+    nameEl.textContent = s.name;
+    placeEl.textContent = s.place;
+    descEl.textContent = s.desc;
+    var upTo = 0;
+    route.forEach(function (r, idx) { if (r.s === current) upTo = idx; });
+    done.setAttribute('d', pathTo(upTo));
+    pins.forEach(function (p, n) {
+      p.classList.toggle('on', n === current);
+      p.classList.toggle('seen', n < current);
+      dots[n].classList.toggle('on', n === current);
+    });
+  }
+
+  root.querySelector('.rt-prev').addEventListener('click', function () { select(current - 1); });
+  root.querySelector('.rt-next').addEventListener('click', function () { select(current + 1); });
+  select(0);
+})();
+</script>
+
+  <!-- Footer: fill in your name -->
 <footer>Built by Kate Guier &middot; BMIS 235</footer>
 
 </body>
