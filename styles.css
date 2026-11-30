@@ -34,9 +34,9 @@ nav img {
 }
 
 img {
-    height: 50px;
-    margin: 4px;
-    vertical-align: middle;
+    height: 100px;
+    margin: 8px;
+    vertical-align: center;
 }
 /* no underline or border around the image links */
 nav a {
