@@ -38,6 +38,12 @@ img {
     margin: 24px;
     vertical-align: center;
 }
+
+.centered-image {
+    display: block;
+    margin: 24px auto;
+}
+
 /* no underline or border around the image links */
 nav a {
     text-decoration: none;
