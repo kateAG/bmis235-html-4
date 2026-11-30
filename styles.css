@@ -11,7 +11,7 @@
 
 body {
     font-family: Corbel;
-    background-color: #E4ECED;
+    background-color: #EEF4F6;
     color: #2b2b2b;
     margin: 0;
     padding: 0 20px 40px 20px;
@@ -19,7 +19,7 @@ body {
 
 /* the menu at the top of every page */
 nav {
-    background-color: #3A6F9C;
+    background-color: #B2CED6;
     padding: 14px;
     text-align: center;
 }
