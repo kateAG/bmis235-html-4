@@ -33,21 +33,50 @@
 <p>This is Leia. She is another one of my cats.</p>
 <p>She is 12 years old and this is where we got her.</p>
 
-  <!-- HTML: the map, the stop details card, and the buttons for moving between stops -->
+<!-- HTML: the map (drawn directly in the page), the stop details card, and the buttons for moving between stops -->
 <div class="rt" role="region" aria-label="Road trip map from Washington to Boston">
   <div class="rt-head">Washington to Boston: our 5 stops</div>
-  <svg class="rt-map" viewBox="0 0 800 350" role="img" aria-label="Stylized map of the northern United States with our route"></svg>
+  <svg class="rt-map" viewBox="0 0 800 350" width="800" height="350" role="img" aria-label="Stylized map of the northern United States with our route">
+    <polygon class="rt-land" points="10.9,50.4 34.0,28.8 412.1,28.8 420.2,39.6 462.4,61.2 488.2,64.8 556.2,118.8 571.2,136.8 584.8,162.0 586.2,244.8 576.6,270.0 584.8,280.8 632.4,252.0 632.4,234.0 666.4,223.2 686.8,176.4 734.4,172.8 752.1,111.6 765.7,84.6 777.9,88.2 784.7,99.0 784.7,147.6 795.6,180.0 775.2,198.0 752.1,223.2 745.3,248.4 743.9,270.0 754.8,288.0 734.4,302.4 704.5,320.4 686.8,345.6 17.7,345.6 19.0,244.8 20.4,129.6"></polygon>
+    <polygon class="rt-lake" points="516.8,293.4 525.0,273.6 533.1,237.6 530.4,187.2 544.0,165.6 550.8,147.6 529.0,140.4 516.8,169.2 515.4,208.8 512.7,244.8 512.7,273.6"></polygon>
+    <path class="rt-base" d="M68.0 86.4 L245.8 152.3 L373.6 219.2 L427.0 221.8 L485.9 222.1 L515.4 284.4 L595.7 298.8 L635.9 256.0 L740.4 267.8"></path>
+    <path class="rt-done" d="M68.0 86.4 L245.8 152.3"></path>
+    <circle class="rt-end" cx="68.0" cy="86.4" r="8"></circle>
+    <text class="rt-tag" x="66.0" y="70.4" text-anchor="start">Washington</text>
+    <circle class="rt-end" cx="740.4" cy="267.8" r="8"></circle>
+    <text class="rt-tag" x="746.4" y="301.8" text-anchor="end">Boston</text>
+    <g class="rt-pinwrap" transform="translate(245.8,152.3)" tabindex="0" role="button" aria-label="Stop 1: Little Bighorn Battlefield National Monument">
+      <circle class="rt-hit" r="24"></circle>
+      <g class="rt-pin on"><circle r="13"></circle><text y="6">1</text></g>
+    </g>
+    <g class="rt-pinwrap" transform="translate(373.6,219.2)" tabindex="0" role="button" aria-label="Stop 2: The Corn Palace">
+      <circle class="rt-hit" r="24"></circle>
+      <g class="rt-pin"><circle r="13"></circle><text y="6">2</text></g>
+    </g>
+    <g class="rt-pinwrap" transform="translate(427.0,221.8)" tabindex="0" role="button" aria-label="Stop 3: Jolly Green Giant Statue">
+      <circle class="rt-hit" r="24"></circle>
+      <g class="rt-pin"><circle r="13"></circle><text y="6">3</text></g>
+    </g>
+    <g class="rt-pinwrap" transform="translate(485.9,222.1)" tabindex="0" role="button" aria-label="Stop 4: Witches Gulch">
+      <circle class="rt-hit" r="24"></circle>
+      <g class="rt-pin"><circle r="13"></circle><text y="6">4</text></g>
+    </g>
+    <g class="rt-pinwrap" transform="translate(635.9,256.0)" tabindex="0" role="button" aria-label="Stop 5: Eternal Flame Falls">
+      <circle class="rt-hit" r="24"></circle>
+      <g class="rt-pin"><circle r="13"></circle><text y="6">5</text></g>
+    </g>
+  </svg>
   <div class="rt-card" aria-live="polite">
-    <div class="rt-badge"></div>
+    <div class="rt-badge">1</div>
     <div class="rt-text">
-      <div class="rt-name"></div>
-      <div class="rt-place"></div>
-      <div class="rt-desc"></div>
+      <div class="rt-name">Little Bighorn Battlefield National Monument</div>
+      <div class="rt-place">Crow Agency, Montana</div>
+      <div class="rt-desc">The site of the 1876 battle between the U.S. 7th Cavalry and Lakota, Northern Cheyenne and Arapaho warriors.</div>
     </div>
   </div>
   <div class="rt-nav">
     <button type="button" class="rt-prev" aria-label="Previous stop">&#8592;</button>
-    <div class="rt-dots"></div>
+    <div class="rt-dots"><button type="button" class="on" aria-label="Go to stop 1: Little Bighorn Battlefield National Monument">1</button><button type="button" aria-label="Go to stop 2: The Corn Palace">2</button><button type="button" aria-label="Go to stop 3: Jolly Green Giant Statue">3</button><button type="button" aria-label="Go to stop 4: Witches Gulch">4</button><button type="button" aria-label="Go to stop 5: Eternal Flame Falls">5</button></div>
     <button type="button" class="rt-next" aria-label="Next stop">&#8594;</button>
   </div>
 </div>
@@ -97,116 +126,52 @@
 }
 </style>
 
-<!-- JavaScript: draws the map and route from the stop list, and updates the card when you tap a pin, a number, or an arrow -->
+<!-- JavaScript: makes the already-drawn map interactive. It updates the card and route when you tap a pin, a number, or an arrow. If it can't run, the map still shows -->
 <script>
 (function () {
   var root = document.querySelector('.showcase .rt');
   if (!root) return;
-  var NS = 'http://www.w3.org/2000/svg';
-  var svg = root.querySelector('.rt-map');
-
-  var stops = [
-    { name: 'Little Bighorn Battlefield National Monument', place: 'Crow Agency, Montana', lat: 45.57, lon: -107.43,
-      desc: 'The site of the 1876 battle between the U.S. 7th Cavalry and Lakota, Northern Cheyenne and Arapaho warriors.' },
-    { name: 'The Corn Palace', place: 'Mitchell, South Dakota', lat: 43.71, lon: -98.03,
-      desc: 'A building whose outside murals are made of corn and other grains, redesigned every year.' },
-    { name: 'Jolly Green Giant Statue', place: 'Blue Earth, Minnesota', lat: 43.64, lon: -94.10,
-      desc: 'A 55-foot fiberglass giant standing beside the highway.' },
-    { name: 'Witches Gulch', place: 'Wisconsin Dells, Wisconsin', lat: 43.63, lon: -89.77,
-      desc: 'A narrow sandstone gorge, walked on a boardwalk between tall rock walls.' },
-    { name: 'Eternal Flame Falls', place: 'Chestnut Ridge Park, Orchard Park, New York', lat: 42.69, lon: -78.74,
-      desc: 'A small waterfall with a natural gas flame burning in a grotto behind it.' }
-  ];
-
-  // Route: start, the 5 stops, two bend points that keep the line off the lakes, then Boston
-  var route = [
-    { lat: 47.4, lon: -120.5 },
-    { lat: stops[0].lat, lon: stops[0].lon, s: 0 },
-    { lat: stops[1].lat, lon: stops[1].lon, s: 1 },
-    { lat: stops[2].lat, lon: stops[2].lon, s: 2 },
-    { lat: stops[3].lat, lon: stops[3].lon, s: 3 },
-    { lat: 41.9, lon: -87.6 },
-    { lat: 41.5, lon: -81.7 },
-    { lat: stops[4].lat, lon: stops[4].lon, s: 4 },
-    { lat: 42.36, lon: -71.06 }
-  ];
-
-  var land = [[-124.7,48.4],[-123,49],[-95.2,49],[-94.6,48.7],[-91.5,48.1],[-89.6,48],[-84.6,46.5],[-83.5,46],[-82.5,45.3],[-82.4,43],[-83.1,42.3],[-82.5,42],[-79,42.8],[-79,43.3],[-76.5,43.6],[-75,44.9],[-71.5,45],[-70.2,46.7],[-69.2,47.45],[-68.3,47.35],[-67.8,47.05],[-67.8,45.7],[-67,44.8],[-68.5,44.3],[-70.2,43.6],[-70.7,42.9],[-70.8,42.3],[-70,41.8],[-71.5,41.4],[-73.7,40.9],[-75,40.2],[-124.2,40.2],[-124.1,43],[-124,46.2]];
-  var michigan = [[-87.5,41.65],[-86.9,42.2],[-86.3,43.2],[-86.5,44.6],[-85.5,45.2],[-85,45.7],[-86.6,45.9],[-87.5,45.1],[-87.6,44],[-87.8,43],[-87.8,42.2]];
-
-  function xy(p) { return [(p[0] + 125.5) * 13.6, (49.8 - p[1]) * 36]; }
-  function pts(list) { return list.map(function (p) { var q = xy(p); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    (parent || svg).appendChild(e);
-    return e;
-  }
-
-  el('polygon', { 'class': 'rt-land', points: pts(land) });
-  el('polygon', { 'class': 'rt-lake', points: pts(michigan) });
-
-  var rp = route.map(function (r) { return xy([r.lon, r.lat]); });
-  function pathTo(n) {
-    return rp.slice(0, n + 1).map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
-  }
-  el('path', { 'class': 'rt-base', d: pathTo(rp.length - 1) });
-  var done = el('path', { 'class': 'rt-done', d: '' });
-
-  var start = rp[0], end = rp[rp.length - 1];
-  el('circle', { 'class': 'rt-end', cx: start[0], cy: start[1], r: 8 });
-  el('text', { 'class': 'rt-tag', x: start[0] - 2, y: start[1] - 16, 'text-anchor': 'start' }).textContent = 'Washington';
-  el('circle', { 'class': 'rt-end', cx: end[0], cy: end[1], r: 8 });
-  el('text', { 'class': 'rt-tag', x: end[0] + 6, y: end[1] + 34, 'text-anchor': 'end' }).textContent = 'Boston';
-
-  var pins = [], dots = [];
-  var dotBox = root.querySelector('.rt-dots');
+  var info = [{"name": "Little Bighorn Battlefield National Monument", "place": "Crow Agency, Montana", "desc": "The site of the 1876 battle between the U.S. 7th Cavalry and Lakota, Northern Cheyenne and Arapaho warriors."}, {"name": "The Corn Palace", "place": "Mitchell, South Dakota", "desc": "A building whose outside murals are made of corn and other grains, redesigned every year."}, {"name": "Jolly Green Giant Statue", "place": "Blue Earth, Minnesota", "desc": "A 55-foot fiberglass giant standing beside the highway."}, {"name": "Witches Gulch", "place": "Wisconsin Dells, Wisconsin", "desc": "A narrow sandstone gorge, walked on a boardwalk between tall rock walls."}, {"name": "Eternal Flame Falls", "place": "Chestnut Ridge Park, Orchard Park, New York", "desc": "A small waterfall with a natural gas flame burning in a grotto behind it."}];
+  var paths = ["M68.0 86.4 L245.8 152.3", "M68.0 86.4 L245.8 152.3 L373.6 219.2", "M68.0 86.4 L245.8 152.3 L373.6 219.2 L427.0 221.8", "M68.0 86.4 L245.8 152.3 L373.6 219.2 L427.0 221.8 L485.9 222.1", "M68.0 86.4 L245.8 152.3 L373.6 219.2 L427.0 221.8 L485.9 222.1 L515.4 284.4 L595.7 298.8 L635.9 256.0"];
+  var done = root.querySelector('.rt-done');
+  var wraps = root.querySelectorAll('.rt-pinwrap');
+  var pins = root.querySelectorAll('.rt-pin');
+  var dots = root.querySelectorAll('.rt-dots button');
   var badge = root.querySelector('.rt-badge'), nameEl = root.querySelector('.rt-name'),
       placeEl = root.querySelector('.rt-place'), descEl = root.querySelector('.rt-desc');
   var current = 0;
 
-  stops.forEach(function (s, i) {
-    var q = xy([s.lon, s.lat]);
-    var wrap = el('g', { 'class': 'rt-pinwrap', transform: 'translate(' + q[0].toFixed(1) + ',' + q[1].toFixed(1) + ')', tabindex: '0', role: 'button', 'aria-label': 'Stop ' + (i + 1) + ': ' + s.name });
-    el('circle', { 'class': 'rt-hit', r: 24 }, wrap);
-    var pin = el('g', { 'class': 'rt-pin' }, wrap);
-    el('circle', { r: 13 }, pin);
-    el('text', { y: 6 }, pin).textContent = i + 1;
-    wrap.addEventListener('click', function () { select(i); });
-    wrap.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); }
-    });
-    pins.push(pin);
-
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = i + 1;
-    b.setAttribute('aria-label', 'Go to stop ' + (i + 1) + ': ' + s.name);
-    b.addEventListener('click', function () { select(i); });
-    dotBox.appendChild(b);
-    dots.push(b);
-  });
-
-  function select(i) {
-    current = (i + stops.length) % stops.length;
-    var s = stops[current];
-    badge.textContent = current + 1;
-    nameEl.textContent = s.name;
-    placeEl.textContent = s.place;
-    descEl.textContent = s.desc;
-    var upTo = 0;
-    route.forEach(function (r, idx) { if (r.s === current) upTo = idx; });
-    done.setAttribute('d', pathTo(upTo));
-    pins.forEach(function (p, n) {
-      p.classList.toggle('on', n === current);
-      p.classList.toggle('seen', n < current);
-      dots[n].classList.toggle('on', n === current);
-    });
+  function cls(el, name, on) {
+    var c = (el.getAttribute('class') || '').split(' ').filter(function (x) { return x && x !== name; });
+    if (on) c.push(name);
+    el.setAttribute('class', c.join(' '));
   }
 
+  function select(i) {
+    current = (i + info.length) % info.length;
+    badge.textContent = current + 1;
+    nameEl.textContent = info[current].name;
+    placeEl.textContent = info[current].place;
+    descEl.textContent = info[current].desc;
+    done.setAttribute('d', paths[current]);
+    for (var n = 0; n < info.length; n++) {
+      cls(pins[n], 'on', n === current);
+      cls(pins[n], 'seen', n < current);
+      cls(dots[n], 'on', n === current);
+    }
+  }
+
+  Array.prototype.forEach.call(wraps, function (w, i) {
+    w.addEventListener('click', function () { select(i); });
+    w.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); }
+    });
+  });
+  Array.prototype.forEach.call(dots, function (d, i) {
+    d.addEventListener('click', function () { select(i); });
+  });
   root.querySelector('.rt-prev').addEventListener('click', function () { select(current - 1); });
   root.querySelector('.rt-next').addEventListener('click', function () { select(current + 1); });
-  select(0);
 })();
 </script>
 
