@@ -114,8 +114,8 @@ footer {
     max-width: 600px;
 }
 .blk-table th {
-    background-color: #2b5d8c;   /* your brand color */
-    color: white;
+    background-color: #B2CED6;   /* your brand color */
+    color: black;
     text-align: left;
 }
 .blk-table th, .blk-table td { padding: 10px 14px; border-bottom: 1px solid #dddddd; }
